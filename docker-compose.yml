@@ -1,0 +1,91 @@
+# Étape 19 : docker-compose.yml orchestrant les trois API et MySQL.
+# Le contenu du lab est conservé tel quel. Les lignes marquées « # [ajout] » sont des compléments
+# nécessaires au fonctionnement réel (voir README, étapes 19-20) :
+#   - service php-fpm : l'image Laravel finale (étape 18) ne contient que nginx, qui transmet le PHP à php-fpm:9000 ;
+#   - restart: on-failure : MySQL 8 peut se déclarer « healthy » avant d'accepter les connexions TCP ;
+#   - API_KEY : exercice 2 de l'étape 21 (vide = API ouvertes).
+# Lancement : docker compose up -d --build
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: products
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  spring-api:
+    build: ./product-api-spring
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/products
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: secret
+      API_KEY: ${API_KEY:-}                      # [ajout] exercice 2
+    ports:
+      - "8081:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure                          # [ajout]
+  express-api:
+    build: ./product-api-express
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: secret
+      DB_NAME: products
+      API_KEY: ${API_KEY:-}                      # [ajout] exercice 2
+    ports:
+      - "8082:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure                          # [ajout]
+  laravel-api:
+    build: ./product-api-laravel
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: products
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    ports:
+      - "8083:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      php-fpm:                                   # [ajout] nginx doit pouvoir résoudre php-fpm au démarrage
+        condition: service_started               # [ajout]
+    restart: on-failure                          # [ajout]
+  php-fpm:                                       # [ajout] processus PHP de l'API Laravel (étape 18 du Dockerfile)
+    build:
+      context: ./product-api-laravel
+      target: php
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: products
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      L5_SWAGGER_CONST_HOST: http://localhost:8083
+      API_KEY: ${API_KEY:-}
+    # Clé APP_KEY générée au démarrage (aucun secret dans le dépôt), migration, 3 produits de démonstration,
+    # spec OpenAPI (serveur :8083), puis php-fpm
+    command: sh -c "export APP_KEY=$${APP_KEY:-$$(php artisan key:generate --show)} && php artisan migrate --force && php artisan db:seed --force && php artisan l5-swagger:generate && php-fpm"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  mysql-data:

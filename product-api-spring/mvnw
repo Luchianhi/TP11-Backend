@@ -1,0 +1,42 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Maven Wrapper (version script, sans maven-wrapper.jar) - LAB 11
+# Télécharge la distribution Maven indiquée dans .mvn/wrapper/maven-wrapper.properties
+# dans ~/.m2/wrapper/dists puis l'exécute. Fonctionne sous Linux, macOS,
+# Git Bash et dans l'image eclipse-temurin:21-jdk-alpine (wget + unzip de busybox).
+# ----------------------------------------------------------------------------
+set -e
+
+# Racine du projet (dossier contenant .mvn)
+BASEDIR=$(cd "$(dirname "$0")" && pwd)
+PROPS="$BASEDIR/.mvn/wrapper/maven-wrapper.properties"
+
+if [ ! -f "$PROPS" ]; then
+  echo "mvnw: fichier introuvable : $PROPS" >&2
+  exit 1
+fi
+
+DIST_URL=$(sed -n 's/^distributionUrl=//p' "$PROPS" | tr -d '\r')
+DIST_ZIP=$(basename "$DIST_URL")
+DIST_NAME=${DIST_ZIP%-bin.zip}
+WRAPPER_HOME="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/dists/$DIST_NAME"
+MAVEN_HOME_DIR="$WRAPPER_HOME/$DIST_NAME"
+
+if [ ! -x "$MAVEN_HOME_DIR/bin/mvn" ]; then
+  echo "mvnw: téléchargement de $DIST_URL"
+  mkdir -p "$WRAPPER_HOME"
+  TMP_ZIP="$WRAPPER_HOME/$DIST_ZIP.part"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL -o "$TMP_ZIP" "$DIST_URL"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$TMP_ZIP" "$DIST_URL"
+  else
+    echo "mvnw: curl ou wget est requis" >&2
+    exit 1
+  fi
+  unzip -q -o "$TMP_ZIP" -d "$WRAPPER_HOME"
+  rm -f "$TMP_ZIP"
+  chmod +x "$MAVEN_HOME_DIR/bin/mvn"
+fi
+
+exec "$MAVEN_HOME_DIR/bin/mvn" -f "$BASEDIR/pom.xml" "$@"

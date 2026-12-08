@@ -1,0 +1,41 @@
+# =====================================================================
+# LAB 11 – fichiers exclus du dépôt GitHub (TP11-Backend)
+# =====================================================================
+
+# --- Secrets et configuration locale (mots de passe, clés) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# --- Dépendances (réinstallées par npm / composer / maven) ---
+node_modules/
+product-api-laravel/vendor/
+
+# --- Builds et fichiers générés ---
+product-api-spring/target/
+product-api-laravel/public/docs/swagger.json
+product-api-laravel/public/docs/swagger.yaml
+product-api-laravel/bootstrap/cache/*.php
+product-api-laravel/storage/logs/*.log
+.phpunit.cache/
+.phpunit.result.cache
+
+# --- Rapports de tests (Newman) ---
+reports/
+postman/*.html
+docs/rapports/
+
+# --- Fichiers de travail non livrés ---
+docs/captures/GUIDE_CAPTURES.md
+.Rhistory
+.cache_ggshield
+
+# --- IDE / système ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

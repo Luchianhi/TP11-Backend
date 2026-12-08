@@ -1,0 +1,192 @@
+# Étape 4 : spec OpenAPI de l'API Spring Boot, enregistré sous spring-openapi.yaml.
+# Source : http://localhost:8080/v3/api-docs.yaml (générée par springdoc à partir des annotations).
+# Pour le régénérer après une modification du code :
+#   curl http://localhost:8080/v3/api-docs.yaml -o docs/spring-openapi.yaml
+openapi: 3.0.1
+info:
+  title: Product API – Spring Boot
+  version: '1.0'
+  description: Gestion des produits avec Spring Boot
+servers:
+  - url: http://localhost:8080
+    description: Développement local
+  - url: http://localhost:8081
+    description: docker-compose
+tags:
+  - name: Products
+    description: Gestion des produits
+security:
+  - bearerAuth: []
+paths:
+  /api/products:
+    get:
+      tags: [Products]
+      summary: Récupérer tous les produits
+      operationId: getAllProducts
+      responses:
+        '200':
+          description: Liste des produits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      tags: [Products]
+      summary: Créer un produit
+      description: Enregistre un nouveau produit dans la base.
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+            example:
+              name: Clavier mécanique
+              price: 79.99
+      responses:
+        '201':
+          description: Produit créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      tags: [Products]
+      summary: Récupérer un produit
+      operationId: getProductById
+      responses:
+        '200':
+          description: Produit trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Products]
+      summary: Modifier un produit
+      description: Remplace le nom et le prix d'un produit existant.
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Produit modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Products]
+      summary: Supprimer un produit
+      operationId: deleteProduct
+      responses:
+        '204':
+          description: Produit supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/products/{id}/price:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    patch:
+      tags: [Products]
+      summary: Mettre à jour le prix
+      description: Modifie uniquement le prix d'un produit (exercice 1).
+      operationId: updateProductPrice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceUpdate'
+            example:
+              price: 69.99
+      responses:
+        '200':
+          description: Prix mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        price: {type: number}
+      example:
+        id: 1
+        name: Clavier mécanique
+        price: 79.99
+    ProductInput:
+      type: object
+      required: [name,price]
+      properties:
+        name: {type: string}
+        price: {type: number}
+    PriceUpdate:
+      type: object
+      required: [price]
+      properties:
+        price: {type: number}
+    Error:
+      type: object
+      properties:
+        message: {type: string}
+        errors:
+          type: object
+          additionalProperties: {type: string}
+  parameters:
+    ProductId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant du produit
+      schema: {type: integer, example: 1}
+  responses:
+    BadRequest:
+      description: Requête invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Produit introuvable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Clé d'API manquante ou invalide (exercice 2, actif si API_KEY est définie)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "Exercice 2 : header Authorization: Bearer {{API_KEY}}. Contrôle actif seulement si la variable d'environnement API_KEY est définie."

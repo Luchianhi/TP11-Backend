@@ -1,0 +1,16 @@
+{
+  "name": "lab11",
+  "private": true,
+  "description": "LAB 11 - exécution des collections Postman avec Newman (étape 14)",
+  "scripts": {
+    "test:api": "npm run test:api:spring && npm run test:api:express && npm run test:api:laravel",
+    "test:api:spring": "newman run postman/Product_API_Spring.postman_collection.json -e postman/dev.postman_environment.json --reporters cli,html --reporter-html-export reports/report-spring.html",
+    "test:api:express": "newman run postman/Product_API_Express.postman_collection.json -e postman/dev-express.postman_environment.json --reporters cli,html --reporter-html-export reports/report-express.html",
+    "test:api:laravel": "newman run postman/Product_API_Laravel.postman_collection.json -e postman/dev-laravel.postman_environment.json --reporters cli,html --reporter-html-export reports/report-laravel.html",
+    "test:api:docker": "newman run postman/Product_API_Spring.postman_collection.json -e postman/dev.postman_environment.json --env-var baseUrl=http://localhost:8081 && newman run postman/Product_API_Express.postman_collection.json -e postman/dev-express.postman_environment.json --env-var baseUrl=http://localhost:8082 && newman run postman/Product_API_Laravel.postman_collection.json -e postman/dev-laravel.postman_environment.json --env-var baseUrl=http://localhost:8083"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-html": "^1.0.5"
+  }
+}

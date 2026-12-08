@@ -1,0 +1,252 @@
+# Étape 11 : spec généré par php artisan l5-swagger:generate (copie de public/docs/swagger.yaml)
+openapi: 3.0.0
+info:
+  title: 'Product API – Laravel'
+  description: 'Gestion des produits avec Laravel'
+  version: '1.0'
+servers:
+  -
+    url: 'http://localhost:8000'
+    description: 'Serveur courant'
+paths:
+  /api/products:
+    get:
+      tags:
+        - Products
+      summary: 'Liste des produits'
+      operationId: 1bfaa78d1c2c3848ab8165c5dadcad3e
+      responses:
+        200:
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - Products
+      summary: 'Créer un produit'
+      description: 'Enregistre un nouveau produit dans la base.'
+      operationId: e8185e307706e2cd84bbcf5171e2f09d
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        201:
+          description: 'Produit créé'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        400:
+          description: 'Requête invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        -
+          bearerAuth: []
+  '/api/products/{id}':
+    get:
+      tags:
+        - Products
+      summary: 'Récupérer un produit'
+      operationId: 7ab21ddb713501f3d4c2914892c02a21
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Identifiant du produit'
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: 'Produit trouvé'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        404:
+          description: 'Produit introuvable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        -
+          bearerAuth: []
+    put:
+      tags:
+        - Products
+      summary: 'Modifier un produit'
+      operationId: 6a7e11900844cd85cff66e662b82bd4c
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        200:
+          description: 'Produit modifié'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        400:
+          description: 'Requête invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: 'Produit introuvable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Products
+      summary: 'Supprimer un produit'
+      operationId: e80a6ca46716acee6b47ea1ac91663c0
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        204:
+          description: 'Produit supprimé'
+        404:
+          description: 'Produit introuvable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        -
+          bearerAuth: []
+  '/api/products/{id}/price':
+    patch:
+      tags:
+        - Products
+      summary: 'Mettre à jour le prix'
+      description: 'Exercice 1 (étape 21) : mise à jour du prix seul.'
+      operationId: 6a4a85bc1e4b253f3ca691a212179762
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceUpdate'
+      responses:
+        200:
+          description: 'Prix mis à jour'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        400:
+          description: 'Requête invalide'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: 'Produit introuvable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        -
+          bearerAuth: []
+components:
+  schemas:
+    Product:
+      description: 'Produit enregistré en base'
+      properties:
+        id:
+          description: "Modèle Product. Table \"products\" (id, name, price) partagée avec les API Spring et Express\ndans docker-compose : pas de colonnes created_at / updated_at."
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: 'Clavier mécanique'
+        price:
+          type: number
+          format: double
+          example: 79.99
+      type: object
+    ProductInput:
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+          example: 'Clavier mécanique'
+        price:
+          type: number
+          format: double
+          example: 79.99
+      type: object
+    PriceUpdate:
+      required:
+        - price
+      properties:
+        price:
+          type: number
+          format: double
+          example: 69.99
+      type: object
+    Error:
+      properties:
+        message:
+          type: string
+          example: 'Requête invalide'
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+      type: object
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 'Exercice 2 : Authorization: Bearer {{API_KEY}}. Actif seulement si API_KEY est définie.'
+      scheme: bearer
+tags:
+  -
+    name: Products
+    description: 'Gestion des produits'

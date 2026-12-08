@@ -1,0 +1,27 @@
+{
+  "name": "product-api-express",
+  "version": "1.0.0",
+  "description": "LAB 11 - API produit Express.js documentée avec OpenAPI (swagger-jsdoc / swagger-ui-express)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "build": "echo \"Pas d'étape de build (JavaScript pur)\"",
+    "test": "mocha --require test/setup.js --exit",
+    "test:api": "newman run ../postman/Product_API_Express.postman_collection.json -e ../postman/dev-express.postman_environment.json --reporters cli,html --reporter-html-export reports/report-express.html"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "js-yaml": "^4.1.0",
+    "mysql2": "^3.11.5",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "mocha": "^10.8.2",
+    "supertest": "^7.0.0"
+  }
+}

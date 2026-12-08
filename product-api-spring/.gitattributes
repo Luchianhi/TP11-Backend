@@ -1,0 +1,3 @@
+# mvnw doit garder des fins de ligne LF, sinon "./mvnw: not found" dans l'image Docker
+mvnw text eol=lf
+*.cmd text eol=crlf
